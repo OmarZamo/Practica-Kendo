@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión Jerárquica de Áreas</title>
+    <link rel="stylesheet" href="https://kendo.cdn.telerik.com/2023.1.314/styles/kendo.default-v2.min.css" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://kendo.cdn.telerik.com/2023.1.314/js/kendo.all.min.js"></script>
+</head>
+<body>
+    <h2>Áreas Jerárquicas</h2>
+    <div id="treelist"></div>
+
+    <script>
+        $(document).ready(function () {
+            var crudServiceBaseUrl = "http://localhost:8080/areas";
+
+            var dataSource = new kendo.data.TreeListDataSource({
+                transport: {
+                    read: {
+                        url: crudServiceBaseUrl,
+                        dataType: "json"
+                    },
+                    create: {
+                        url: crudServiceBaseUrl,
+                        dataType: "json",
+                        type: "POST",
+                        contentType: "application/json"
+                    },
+                    update: {
+                        url: function(data) {
+                            return crudServiceBaseUrl + "/" + data.idArea;
+                        },
+                        dataType: "json",
+                        type: "PUT",
+                        contentType: "application/json"
+                    },
+                    destroy: {
+                        url: function(data) {
+                            return crudServiceBaseUrl + "/" + data.idArea;
+                        },
+                        dataType: "json",
+                        type: "DELETE"
+                    },
+                    parameterMap: function(data, type) {
+                        if (type === "create") {
+                            // Elimina el idArea para que lo genere la BD
+                            delete data.idArea;
+                            return kendo.stringify(data);
+                        }
+                        if (type !== "read") {
+                            return kendo.stringify(data);
+                        }
+                    }
+                },
+                schema: {
+                    model: {
+                        id: "idArea",
+                        parentId: "idAreaPadre",
+                        fields: {
+                            idArea: { type: "number", editable: false, nullable: false },
+                            idAreaPadre: { field: "idAreaPadre", nullable: true },
+                            area: { type: "string", validation: { required: true } },
+                            clave: { type: "string" },
+                            claveCompleta: { type: "string" },
+                            tipo: { type: "string" }
+                        },
+                        expanded: true
+                    }
+                }
+            });
+
+            $("#treelist").kendoTreeList({
+                dataSource: dataSource,
+                toolbar: ["create"],
+                editable: true,
+                height: 540,
+                columns: [
+                    { field: "area", title: "Área", width: 220, expandable: true },
+                    { field: "clave", title: "Clave", width: 120 },
+                    { field: "claveCompleta", title: "Clave Completa", width: 200 },
+                    { field: "tipo", title: "Tipo", width: 100 },
+                    { command: [
+                        { name: "createchild", text: "Agregar Subárea" },
+                        "edit",
+                        "destroy"
+                    ], width: 300 }
+                ]
+            });
+        });
+    </script>
+
+   <style>
+    /* Ajusta la celda de jerarquía */
+    .k-treelist .k-hierarchy-cell {
+        width: 16px;       /* ancho mínimo suficiente para el triángulo */
+        padding: 0;        /* elimina padding extra */
+    }
+
+    /* Ajusta los iconos de expandir/colapsar */
+    .k-treelist .k-icon.k-i-expand,
+    .k-treelist .k-icon.k-i-collapse {
+        font-size: 12px;   /* reduce el tamaño del icono */
+        margin: 0;         /* elimina márgenes */
+        padding: 2px;      /* reduce el padding */
+    }
+
+    /* Ajusta el espacio entre columnas */
+    .k-treelist td {
+        padding: 4px 8px;  /* reduce el padding vertical y horizontal */
+    }
+
+    /* Ajusta el espacio del contenido */
+    .k-treelist .k-treelist-content {
+        padding-left: 4px; /* reduce el espacio a la izquierda del contenido */
+    }
+    .k-treelist .k-icon.k-i-expand,
+    .k-treelist .k-icon.k-i-collapse {
+        font-size: 10px;   /* más pequeño */
+        line-height: 18px; /* centra verticalmente */
+    }
+
+    /* Reduce el padding de los botones de comando */
+    .k-treelist .k-command-cell .k-button {
+        padding: 4px 6px;  
+        font-size: 12px;
+    }
+</style>
+
+</body>
+</html>
